@@ -2,7 +2,7 @@
   "name": "hearth",
   "version": "1.0.0",
   "private": true,
-  "description": "Autonomous household errand agent for the Yukhimets home. Level Up Inc.",
+  "description": "Autonomous household errand agent for the Yukhimets home. Level Up LLC",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

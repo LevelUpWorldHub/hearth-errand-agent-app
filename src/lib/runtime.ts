@@ -829,7 +829,7 @@ function buildDemo(): Household {
     id: "probe",
     name: "Probe",
     owner: "Mark Yukhimets",
-    organization: "Level Up Inc.",
+    organization: "Level Up LLC",
     weeklyBudget: 10,
     spent: 0,
     members: [],

@@ -84,7 +84,7 @@ function serverToday() {
 function Opening() {
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6">
-      <p className="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Level Up Inc.</p>
+      <p className="text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase">Level Up LLC</p>
       <h1 className="mt-3 font-heading text-5xl text-foreground">Hearth</h1>
       <p className="mt-3 text-muted-foreground">Opening the household board…</p>
     </main>
@@ -871,7 +871,7 @@ function HearthShell({ today }: { today: string }) {
       </main>
 
       <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-4 gap-y-2 px-4 py-8 text-xs text-muted-foreground">
-        <span>Mark Yukhimets · Level Up Inc.</span>
+        <span>Mark Yukhimets · Level Up LLC</span>
         <a className="underline" href="/agent-manifest.json">agent-manifest.json</a>
         <a className="underline" href="/hearth.network.json">hearth.network.json</a>
         <a className="underline" href="/pantry_watch.network.json">pantry_watch.network.json</a>

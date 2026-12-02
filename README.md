@@ -2,7 +2,7 @@
 
 Hearth is an autonomous household errand agent for the Yukhimets home. It notices a low staple, a crowded evening, or food that expires tomorrow, drafts a plan, and waits for one tap before it writes anything down. It does not place orders or send messages.
 
-Built by Mark Yukhimets, Level Up Inc., for the [Cognizant Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
+Built by Mark Yukhimets, Level Up LLC, for the [Cognizant Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
 
 ## Run it
 

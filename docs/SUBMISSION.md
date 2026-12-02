@@ -1,7 +1,7 @@
 # Submission notes
 
 - Project: Hearth
-- Owner: Mark Yukhimets, Level Up Inc.
+- Owner: Mark Yukhimets, Level Up LLC
 - Contest: [Cognizant Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/)
 - Deadline: Monday, January 11, 2027, 8:00 AM PT
 - License: MIT (`LICENSE`)
