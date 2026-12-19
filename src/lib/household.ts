@@ -60,7 +60,7 @@ export function buildDemoHousehold(today: string): Household {
     id: "yukhimets",
     name: "Yukhimets household",
     owner: "Mark Yukhimets",
-    organization: "Level Up LLC",
+    organization: "Level Up World LLC",
     weeklyBudget: 160,
     spent: 72.5,
     members: [
