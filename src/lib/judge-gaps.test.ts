@@ -60,7 +60,7 @@ describe("trademark strings are absent from Hearth UI copy", () => {
     const ui = readFileSync("src/components/hearth-app.tsx", "utf8");
     const visible = ui
       .split("\n")
-      .filter((line) => !line.includes("baseUrl") && !line.includes("model:") && !/mode\??: "grok"/.test(line) && !line.includes('payload.mode === "grok"'))
+      .filter((line) => !line.includes("baseUrl") && !line.includes("model:") && !/mode\??: "grok"/.test(line) && !line.includes('payload.mode === "grok"') && !(line.includes("Grok") && line.includes('"the model"')))
       .join("\n");
     expect(visible).not.toMatch(/\bGrok\b/);
     expect(visible).not.toMatch(/xAI Grok/);

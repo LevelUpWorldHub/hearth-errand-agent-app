@@ -11,7 +11,7 @@ flowchart LR
   proxy["/api/byok"]
   vision["/api/vision"]
   mcp["/mcp Streamable HTTP"]
-  grok[xAI Grok]
+  modelApi[Model provider]
   files["agent-manifest.json and .network.json"]
 
   visitor --> board
@@ -21,8 +21,8 @@ flowchart LR
   runtime --> mcp
   runtime --> proxy
   mcp --> planner
-  proxy --> grok
-  vision --> grok
+  proxy --> modelApi
+  vision --> modelApi
   board --> vision
 ```
 

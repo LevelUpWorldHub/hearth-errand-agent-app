@@ -21,7 +21,7 @@ npm run dev -- --port 43123
 ## What a visitor can do
 
 - Read the household board: people and diets, weekly budget, pantry, schedule.
-- Upload a fridge photo. With `XAI_API_KEY` or a key saved in the browser, Grok vision (`XAI_MODEL`, default `grok-4.7`) names ingredients. `plan_dinner` then lists only what is still missing.
+- Upload a fridge photo. With `XAI_API_KEY` or a key saved in the browser, the model provider's vision model (`XAI_MODEL`) names ingredients. `plan_dinner` then lists only what is still missing.
 - Leave the key blank. The deterministic planner still cooks, shops, and schedules, and the sample shelf stands in for a photo.
 - Save a Bring Your Own Key profile. The key stays in `localStorage` and is forwarded only to the router you name. The proxy does not substitute a server key.
 - Approve or dismiss a notice. Approval updates the board and leaves a receipt. A second tap does not duplicate the errand.
@@ -42,7 +42,7 @@ npm run dev -- --port 43123
 
 ## Environment
 
-Copy `.env.example`. `XAI_API_KEY` is optional. `XAI_MODEL` defaults to `grok-4.7`. `XAI_BASE_URL` defaults to `https://api.x.ai/v1`. Vision uses the [chat completions image input](https://docs.x.ai/developers/model-capabilities/images/understanding).
+Copy `.env.example`. `XAI_API_KEY` is optional. `XAI_MODEL` sets the default model. `XAI_BASE_URL` defaults to `https://api.x.ai/v1`. Vision uses the [chat completions image input](https://docs.x.ai/developers/model-capabilities/images/understanding).
 
 ## Deploy
 

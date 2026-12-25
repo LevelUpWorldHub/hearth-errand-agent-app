@@ -65,6 +65,19 @@ const PRESETS = [
   { label: "Alternate model provider", baseUrl: "https://api.otari.ai/api/v1", model: "alibaba/qwen-3.5-35b-a3b" },
 ];
 
+
+/** Removes provider URLs and brand names from router error text before it is shown. */
+function plainProviderDetail(detail: string | undefined): string {
+  if (!detail) return "";
+  return detail
+    .replace(/\s*(You can obtain an API key from|See|Visit)\s+https?:\/\/\S+/gi, "")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/\b(?:xAI\s+)?Grok\b/g, "the model")
+    .replace(/\s+([.)])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 export function HearthApp() {
   const today = useSyncExternalStore(subscribeNothing, clientToday, serverToday);
   if (!today) return <Opening />;
@@ -392,7 +405,7 @@ function HearthShell({ today }: { today: string }) {
         } else if (result.source === "deterministic-fallback") {
           setKeyState("failed");
           const rawWhy = result.heal.find((event) => event.op === "llm" && event.detail)?.detail;
-          const why = rawWhy?.replace(/https?:\/\/\S+/g, "").replace(/\s+from\s*\.$/, ".").replace(/\s+\.$/, ".").replace(/\s{2,}/g, " ").trim();
+          const why = plainProviderDetail(rawWhy);
           setChat((lines) => [
             ...lines,
             {
@@ -977,7 +990,7 @@ function HearthShell({ today }: { today: string }) {
                 <ul className="space-y-1 border-t border-border pt-3 text-xs text-muted-foreground">
                   {heal.map((event, index) => (
                     <li key={`${event.op}-${event.status}-${index}`}>
-                      {event.op} · {event.status} · {event.detail}
+                      {event.op} · {event.status} · {plainProviderDetail(event.detail)}
                     </li>
                   ))}
                 </ul>
@@ -1019,7 +1032,7 @@ function HearthShell({ today }: { today: string }) {
             ))}
           </div>
           <Label className="flex-col items-start gap-1.5">
-            Router
+            Router URL
             <Input value={draft.baseUrl} onChange={(event) => setDraft({ ...draft, baseUrl: event.target.value })} />
           </Label>
           <Label className="flex-col items-start gap-1.5">

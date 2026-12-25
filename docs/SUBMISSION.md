@@ -9,7 +9,7 @@
 
 ## What this entry demonstrates
 
-Hearth is a public household site whose agent network is data, not a hidden prompt. A normal browser runs it. The default inference path needs no key. A visitor can point the same graph at Grok or another OpenAI-compatible router and pay for that call themselves.
+Hearth is a public household site whose agent network is data, not a hidden prompt. A normal browser runs it. The default inference path needs no key. A visitor can point the same graph at the default model provider or another OpenAI-compatible router and pay for that call themselves.
 
 | MVP check | Where Hearth does it |
 | --- | --- |
@@ -23,7 +23,7 @@ Hearth is a public household site whose agent network is data, not a hidden prom
 
 The theme of the entry is autonomy with a hard stop. Hearth notices low staples, a busy evening, and an expiring ingredient. The board changes only after Approve. Receipts record that no order was placed. Timeouts on a write are unknown outcomes and are not retried.
 
-Grok is the optional vision and phrasing model (`XAI_MODEL`, default `grok-4.7`, `XAI_BASE_URL`, default `https://api.x.ai/v1`). The product still works when that key is absent.
+The model provider supplies the optional vision and phrasing model (`XAI_MODEL`, `XAI_BASE_URL`, default `https://api.x.ai/v1`). The product still works when that key is absent.
 
 ## A person still has to
 

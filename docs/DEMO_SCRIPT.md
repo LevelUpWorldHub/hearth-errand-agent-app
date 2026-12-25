@@ -12,7 +12,7 @@ Show the Tonight card: spinach expires tomorrow, Mira's pickup and Mark's review
 
 Say: "A fridge photo is optional. Without a key, Hearth still plans."
 
-Click **Load sample shelf**. The dinner card should change: the sample read includes garlic, so the meal no longer needs a purchase. Say: "Grok vision does this from a real photo when a key is set. The planner only lists what is still missing."
+Click **Load sample shelf**. The dinner card should change: the sample read includes garlic, so the meal no longer needs a purchase. Say: "The model provider's vision does this from a real photo when a key is set. The planner only lists what is still missing."
 
 If you have a key, open **Bring a key**, paste it, save, and upload a JPEG instead of the sample. Say the model name on the badge.
 
