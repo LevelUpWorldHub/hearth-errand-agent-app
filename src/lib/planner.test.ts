@@ -60,6 +60,32 @@ describe("shopping, errands, and pantry", () => {
     expect(list.estimatedSpend).toBe(0);
   });
 
+  it("reports the grocery run already on the calendar instead of a new slot", () => {
+    const household = buildDemoHousehold(today);
+    const first = scheduleErrands(household, today);
+    expect(first.slot).not.toBeNull();
+    const withErrand = {
+      ...household,
+      schedule: [
+        ...household.schedule,
+        {
+          id: first.slot!.id,
+          date: first.slot!.date,
+          start: first.slot!.start,
+          end: first.slot!.end,
+          title: first.slot!.title,
+          who: first.slot!.who,
+          kind: "errand" as const,
+        },
+      ],
+    };
+    const again = scheduleErrands(withErrand, today);
+    expect(again.alreadyScheduled).toBe(true);
+    expect(again.slot?.date).toBe(first.slot?.date);
+    expect(again.slot?.start).toBe(first.slot?.start);
+    expect(again.reason).toMatch(/already on the calendar/);
+  });
+
   it("schedules the grocery run after a busy evening", () => {
     const household = buildDemoHousehold(today);
     const errand = scheduleErrands(household, today);

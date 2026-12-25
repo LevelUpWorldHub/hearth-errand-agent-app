@@ -33,6 +33,6 @@ export async function runVision(key: string, baseUrl: string, model: string, ima
     events: report.events,
     reason: sawFood
       ? undefined
-      : "Grok vision did not return ingredients. Enter them by hand, or load the sample shelf.",
+      : "Your model provider did not return ingredients. Enter them by hand, or load the sample shelf.",
   };
 }

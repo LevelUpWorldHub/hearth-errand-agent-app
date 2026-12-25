@@ -54,13 +54,15 @@ type VisionPayload = {
   events: HealEvent[];
 };
 type HealthRow = { name: string; status: "ok" | "fallback" | "fail" | "unknown"; detail: string };
-type ChatLine = { role: "you" | "hearth"; text: string };
+type ChatLine = { role: "you" | "hearth" | "notice"; text: string };
+/** Whether the saved visitor key has answered a real model call. */
+type KeyState = "none" | "unchecked" | "checking" | "ok" | "failed";
 type Prompt = { title: string; body: string; confirmLabel: string };
 type Bundle = { network: AgentNetwork; links: Record<string, string> };
 
 const PRESETS = [
-  { label: "xAI Grok", baseUrl: "https://api.x.ai/v1", model: "grok-4.7" },
-  { label: "Otari", baseUrl: "https://api.otari.ai/api/v1", model: "alibaba/qwen-3.5-35b-a3b" },
+  { label: "Default model provider", baseUrl: "https://api.x.ai/v1", model: "grok-4.7" },
+  { label: "Alternate model provider", baseUrl: "https://api.otari.ai/api/v1", model: "alibaba/qwen-3.5-35b-a3b" },
 ];
 
 export function HearthApp() {
@@ -100,6 +102,8 @@ function HearthShell({ today }: { today: string }) {
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [byok, setByok] = useState<ByokProfile | null>(null);
   const [byokOpen, setByokOpen] = useState(false);
+  const [keyState, setKeyState] = useState<KeyState>("none");
+  const [keyNote, setKeyNote] = useState<string | null>(null);
   const [draft, setDraft] = useState<ByokProfile>({
     baseUrl: "https://api.x.ai/v1",
     model: "grok-4.7",
@@ -141,6 +145,7 @@ function HearthShell({ today }: { today: string }) {
           if (parsed.baseUrl && parsed.model) {
             setByok(parsed);
             setDraft(parsed);
+            if (parsed.apiKey) setKeyState("unchecked");
           }
         } catch {
           localStorage.removeItem(BYOK_KEY);
@@ -205,7 +210,65 @@ function HearthShell({ today }: { today: string }) {
     [autonomy, household, today, scan],
   );
   const visible = proposals.filter((proposal) => !dismissed.includes(proposal.id));
-  const plannerLabel = byok?.apiKey ? `Grok via BYOK · ${byok.model}` : "Deterministic planner";
+  const plannerLabel = !byok?.apiKey
+    ? "Built-in planner"
+    : keyState === "ok"
+      ? "Your model provider, via your key"
+      : keyState === "failed"
+        ? "Built-in planner (your key did not answer)"
+        : keyState === "checking"
+          ? "Checking your key"
+          : "Your key is saved, not checked yet";
+  const keyButtonLabel = !byok?.apiKey
+    ? "Bring a key"
+    : keyState === "ok"
+      ? "Key works"
+      : keyState === "failed"
+        ? "Key did not work"
+        : keyState === "checking"
+          ? "Checking key"
+          : "Key saved, not checked";
+
+  /** Sends one tiny request with the saved key so the page never claims a key works before it has answered. */
+  async function checkKey(profile: ByokProfile): Promise<boolean> {
+    setKeyState("checking");
+    setKeyNote(null);
+    try {
+      const response = await fetch("/api/byok/chat", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${profile.apiKey}`,
+          "x-hearth-router": profile.baseUrl,
+          "x-hearth-model": profile.model,
+        },
+        body: JSON.stringify({ messages: [{ role: "user", content: "Reply with OK." }] }),
+      });
+      if (response.ok) {
+        setKeyState("ok");
+        setKeyNote("Your key answered. Questions now go to your model provider.");
+        return true;
+      }
+      const json = (await response.json().catch(() => ({}))) as { error?: string };
+      setKeyState("failed");
+      setKeyNote(
+        response.status === 401 || /incorrect api key|rejected/i.test(json.error ?? "")
+          ? "Your model provider rejected this key. It is stored on this device, but Hearth will use the built-in planner until a working key is saved."
+          : "Your model provider did not accept a test request. Hearth will use the built-in planner until the key works.",
+      );
+      return false;
+    } catch {
+      setKeyState("failed");
+      setKeyNote("The key could not be checked. Hearth will use the built-in planner.");
+      return false;
+    }
+  }
+
+  function saveKey(next: ByokProfile) {
+    localStorage.setItem(BYOK_KEY, JSON.stringify(next));
+    setByok(next);
+    void checkKey(next);
+  }
 
   function settle(answer: boolean) {
     if (settled.current) return;
@@ -273,7 +336,7 @@ function HearthShell({ today }: { today: string }) {
         setScan(payload.ingredients);
         setScanNote(
           payload.mode === "grok"
-            ? "Grok read this photo. Dinner planning uses it alongside the pantry."
+            ? "Your model provider read this photo. Dinner planning uses it alongside the pantry."
             : payload.reason || "Used a fallback read.",
         );
       } else {
@@ -323,6 +386,22 @@ function HearthShell({ today }: { today: string }) {
       setTrace(result.trace);
       setHeal(result.heal);
       setChat((lines) => [...lines, { role: "hearth", text: result.ok ? result.answer : result.error || result.answer }]);
+      if (byok?.apiKey) {
+        if (result.source === "llm") {
+          setKeyState("ok");
+        } else if (result.source === "deterministic-fallback") {
+          setKeyState("failed");
+          const rawWhy = result.heal.find((event) => event.op === "llm" && event.detail)?.detail;
+          const why = rawWhy?.replace(/https?:\/\/\S+/g, "").replace(/\s+from\s*\.$/, ".").replace(/\s+\.$/, ".").replace(/\s{2,}/g, " ").trim();
+          setChat((lines) => [
+            ...lines,
+            {
+              role: "notice",
+              text: `Your model provider did not answer${why ? ` (${why})` : ""}. This answer came from the built-in planner instead.`,
+            },
+          ]);
+        }
+      }
     } catch (error) {
       setChat((lines) => [
         ...lines,
@@ -393,7 +472,7 @@ function HearthShell({ today }: { today: string }) {
       detail: byok?.apiKey
         ? `BYOK ${byok.model}. The key stays in this browser.`
         : vision?.publisherVision
-          ? `Server vision is configured with ${vision.model}.`
+          ? "Server vision is configured."
           : "No server key. Photos wait for BYOK, or use the sample shelf.",
     });
     const guards = await Promise.all([
@@ -447,7 +526,7 @@ function HearthShell({ today }: { today: string }) {
             <Badge variant="secondary">{prettyDate(today)}</Badge>
             <Button variant="outline" onClick={() => setByokOpen(true)}>
               <KeyRound />
-              {byok?.apiKey ? "Key saved" : "Bring a key"}
+              {keyButtonLabel}
             </Button>
           </div>
         </div>
@@ -569,7 +648,7 @@ function HearthShell({ today }: { today: string }) {
             <CardHeader>
               <CardTitle>Fridge read</CardTitle>
               <CardDescription>
-                A photo goes to Grok vision when a key is available. Without one, use the sample shelf or type what you see.
+                A photo goes to your model provider when a key is available. Without one, use the sample shelf or type what you see.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -770,9 +849,16 @@ function HearthShell({ today }: { today: string }) {
                 {chat.map((line, index) => (
                   <p
                     key={`${line.role}-${index}`}
-                    className={line.role === "you" ? "text-sm font-medium" : "text-sm leading-6 text-muted-foreground"}
+                    className={
+                      line.role === "you"
+                        ? "text-sm font-medium"
+                        : line.role === "notice"
+                          ? "rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs leading-5 text-amber-900"
+                          : "text-sm leading-6 text-muted-foreground"
+                    }
+                    role={line.role === "notice" ? "status" : undefined}
                   >
-                    {line.role === "you" ? "You" : "Hearth"}: {line.text}
+                    {line.role === "notice" ? line.text : `${line.role === "you" ? "You" : "Hearth"}: ${line.text}`}
                   </p>
                 ))}
               </div>
@@ -802,13 +888,17 @@ function HearthShell({ today }: { today: string }) {
                   onClick={() => {
                     const next = { ...draft, apiKey: draft.apiKey.trim() };
                     if (!next.apiKey) return;
-                    localStorage.setItem(BYOK_KEY, JSON.stringify(next));
-                    setByok(next);
+                    saveKey(next);
                   }}
                 >
                   Save key
                 </Button>
               </div>
+              {keyNote ? (
+                <p className="text-xs text-muted-foreground" role="status" data-testid="key-note">
+                  {keyNote}
+                </p>
+              ) : null}
               <form
                 className="flex gap-2"
                 onSubmit={(event) => {
@@ -831,7 +921,7 @@ function HearthShell({ today }: { today: string }) {
                 <ul className="space-y-1 text-xs text-muted-foreground">
                   {trace.map((event, index) => (
                     <li key={`${event.action}-${index}`}>
-                      {event.agent} · {event.action} · {event.detail}
+                      {event.agent} · {event.action} · {event.detail.replace(/\bgrok-[\w.-]+/gi, "model")}
                     </li>
                   ))}
                 </ul>
@@ -942,7 +1032,7 @@ function HearthShell({ today }: { today: string }) {
               type="password"
               autoComplete="off"
               value={draft.apiKey}
-              placeholder="xai-…"
+              placeholder="Paste your API key"
               onChange={(event) => setDraft({ ...draft, apiKey: event.target.value })}
             />
           </Label>
@@ -952,6 +1042,8 @@ function HearthShell({ today }: { today: string }) {
               onClick={() => {
                 localStorage.removeItem(BYOK_KEY);
                 setByok(null);
+                setKeyState("none");
+                setKeyNote(null);
                 setDraft({ ...draft, apiKey: "" });
               }}
             >
@@ -961,8 +1053,7 @@ function HearthShell({ today }: { today: string }) {
               onClick={() => {
                 const next = { ...draft, apiKey: draft.apiKey.trim() };
                 if (!next.apiKey) return;
-                localStorage.setItem(BYOK_KEY, JSON.stringify(next));
-                setByok(next);
+                saveKey(next);
                 setByokOpen(false);
               }}
             >

@@ -59,7 +59,8 @@ export type LlmMessage =
   | {
       role: "assistant";
       content: string | null;
-      tool_calls?: { id: string; name: string; arguments: string }[];
+      /** OpenAI/xAI chat format: each call is wrapped as { id, type: "function", function: { name, arguments } }. */
+      tool_calls?: { id: string; type: "function"; function: { name: string; arguments: string } }[];
     }
   | { role: "tool"; tool_call_id: string; content: string };
 
@@ -452,7 +453,9 @@ async function runDeterministic(
     const errand = scheduleErrands(ctx.household, ctx.today);
     trace.push({ agent: agent.name, action: "schedule_errands", detail: "In-browser tool." });
     const answer = errand.slot
-      ? `${errand.reason} Grocery run ${errand.slot.date} ${errand.slot.start}–${errand.slot.end} with ${errand.slot.who}. It is not on the calendar until you approve it.`
+      ? errand.alreadyScheduled
+        ? `${errand.reason} Grocery run ${errand.slot.date} ${errand.slot.start}–${errand.slot.end} with ${errand.slot.who}.`
+        : `${errand.reason} Grocery run ${errand.slot.date} ${errand.slot.start}–${errand.slot.end} with ${errand.slot.who}. It is not on the calendar until you approve it.`
       : errand.reason;
     return finished(
       {
@@ -706,7 +709,15 @@ async function llmLoop(
         { ...ctx, household: state.household },
       );
     }
-    messages.push({ role: "assistant", content: turn.content, tool_calls: turn.toolCalls });
+    messages.push({
+      role: "assistant",
+      content: turn.content ?? null,
+      tool_calls: turn.toolCalls.map((call) => ({
+        id: call.id,
+        type: "function" as const,
+        function: { name: call.name, arguments: call.arguments || "{}" },
+      })),
+    });
     for (const call of turn.toolCalls) {
       let args: Record<string, unknown> = {};
       try {
