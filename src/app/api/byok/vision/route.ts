@@ -1,5 +1,6 @@
 import { connection } from "next/server";
-import { RouterUrlError, assertRouterUrl, bearerToken, resolveVisionAuth, safeModel } from "@/lib/router-guard";
+import { RouterUrlError, bearerToken, resolveVisionAuth, safeModel } from "@/lib/router-guard";
+import { assertRouterUrlResolved } from "@/lib/router-guard-server";
 import { readImage, runVision } from "@/lib/vision-request";
 
 export async function POST(request: Request) {
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   if ("error" in auth) return Response.json({ error: auth.error, code: "byok_key_required" }, { status: 401 });
   let router: URL;
   try {
-    router = assertRouterUrl(request.headers.get("x-hearth-router") || "https://api.x.ai/v1");
+    router = await assertRouterUrlResolved(request.headers.get("x-hearth-router") || "https://api.x.ai/v1");
   } catch (error) {
     const code = error instanceof RouterUrlError ? error.code : "router_invalid";
     const message = error instanceof RouterUrlError ? error.message : "Router URL is invalid.";

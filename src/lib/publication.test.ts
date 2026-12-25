@@ -21,7 +21,7 @@ describe("published agent network", () => {
     expect(manifest.networks.map((network) => network.name)).toEqual(["hearth", "pantry_watch"]);
     expect(manifest.peer_policy.mode).toBe("ask");
     expect(manifest.agent_mcp.available).toBe(true);
-    expect(links.networks.hearth.pantry_watch).toBe("/pantry_watch");
+    expect(links.networks.hearth.pantry_watch).toBe("https://mallbot-hearth.vercel.app/pantry_watch");
     expect(mcp.tools).toEqual([
       "plan_dinner",
       "build_shopping_list",

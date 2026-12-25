@@ -29,7 +29,7 @@
       },
       "tools": [
         {
-          "url": "/mcp",
+          "url": "https://mallbot-hearth.vercel.app/mcp",
           "tools": ["check_pantry"]
         }
       ]
