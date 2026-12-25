@@ -6,7 +6,11 @@
       "front_man": "household_coordinator",
       "hocon": "./hearth.network.json",
       "description": "Autonomous household errand agent. Notices low staples, busy evenings, and expiring food, then waits for one-tap approval.",
-      "tags": ["deployed", "household", "hearth"],
+      "tags": [
+        "deployed",
+        "household",
+        "hearth"
+      ],
       "sample_queries": [
         "What should we cook tonight?",
         "What is running low?",
@@ -18,18 +22,27 @@
       "front_man": "pantry_sentinel",
       "hocon": "./pantry_watch.network.json",
       "description": "Reports low staples and food that expires soon.",
-      "tags": ["deployed", "pantry"],
-      "sample_queries": ["What is running low?", "What expires soon?"]
+      "tags": [
+        "deployed",
+        "pantry"
+      ],
+      "sample_queries": [
+        "What is running low?",
+        "What expires soon?"
+      ]
     }
   ],
   "llm_router": {
-    "base_url": "deterministic://hearth",
+    "base_url": "https://api.x.ai/v1",
     "mock": false,
     "deterministic": true,
-    "byok_router": "/api/byok/chat",
-    "note": "The default path is an in-browser deterministic planner, so the site runs with no key. BYOK forwards only the visitor Authorization header to the router they choose and never substitutes a host key."
+    "byok_router": "https://api.x.ai/v1",
+    "note": "The default path is an in-browser deterministic planner, so the site runs with no key. BYOK forwards only the visitor Authorization header to the router they choose and never substitutes a host key.",
+    "model": "grok-4.7"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://mallbot-hearth.vercel.app"
+  ],
   "peer_policy": {
     "mode": "ask",
     "deny_origins": [],
@@ -40,7 +53,7 @@
     "network": "hearth",
     "front_man": "household_coordinator",
     "available": true,
-    "url": "/mcp",
+    "url": "https://mallbot-hearth.vercel.app/mcp",
     "transport": "streamable-http"
   },
   "theme": {
@@ -52,20 +65,26 @@
       {
         "network": "hearth",
         "front_man": "household_coordinator",
-        "aliases": ["hearth", "household_coordinator"],
-        "url": "hearth"
+        "aliases": [
+          "hearth",
+          "household_coordinator"
+        ],
+        "url": "https://mallbot-hearth.vercel.app/hearth"
       },
       {
         "network": "pantry_watch",
         "front_man": "pantry_sentinel",
-        "aliases": ["pantry_watch", "pantry_sentinel"],
-        "url": "pantry_watch"
+        "aliases": [
+          "pantry_watch",
+          "pantry_sentinel"
+        ],
+        "url": "https://mallbot-hearth.vercel.app/pantry_watch"
       }
     ],
     "imports": [
       {
         "name": "pantry_watch",
-        "url": "/pantry_watch"
+        "url": "https://mallbot-hearth.vercel.app/pantry_watch"
       }
     ],
     "link_updates": {

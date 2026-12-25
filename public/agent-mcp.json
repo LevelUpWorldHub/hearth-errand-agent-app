@@ -3,7 +3,12 @@
   "network": "hearth",
   "front_man": "household_coordinator",
   "available": true,
-  "url": "/mcp",
+  "url": "https://mallbot-hearth.vercel.app/mcp",
   "transport": "streamable-http",
-  "tools": ["plan_dinner", "build_shopping_list", "schedule_errands", "check_pantry"]
+  "tools": [
+    "plan_dinner",
+    "build_shopping_list",
+    "schedule_errands",
+    "check_pantry"
+  ]
 }

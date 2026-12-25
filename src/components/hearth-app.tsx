@@ -783,6 +783,32 @@ function HearthShell({ today }: { today: string }) {
                   </Button>
                 ))}
               </div>
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/70 bg-muted/30 p-2">
+                <Input
+                  type="password"
+                  autoComplete="off"
+                  aria-label="Visitor API key"
+                  data-agent-check="key"
+                  className="h-8 min-w-[12rem] flex-1 bg-background text-xs"
+                  value={draft.apiKey}
+                  placeholder="Visitor API key (optional BYOK)"
+                  onChange={(event) => setDraft({ ...draft, apiKey: event.target.value })}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  data-agent-check="key-save"
+                  onClick={() => {
+                    const next = { ...draft, apiKey: draft.apiKey.trim() };
+                    if (!next.apiKey) return;
+                    localStorage.setItem(BYOK_KEY, JSON.stringify(next));
+                    setByok(next);
+                  }}
+                >
+                  Save key
+                </Button>
+              </div>
               <form
                 className="flex gap-2"
                 onSubmit={(event) => {
@@ -792,11 +818,12 @@ function HearthShell({ today }: { today: string }) {
               >
                 <Input
                   aria-label="Ask Hearth"
+                  data-agent-check="input"
                   value={inquiry}
                   placeholder="Plan dinner for three"
                   onChange={(event) => setInquiry(event.target.value)}
                 />
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" data-agent-check="send" disabled={busy}>
                   {busy ? "Working" : "Send"}
                 </Button>
               </form>

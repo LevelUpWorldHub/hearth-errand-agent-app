@@ -49,7 +49,7 @@
       "instructions": "Plan one dinner the whole household can eat. Call plan_dinner. When a shopping list is requested, call build_shopping_list. List only ingredients that are not on hand. Respect every dietary constraint. Prefer food that expires soon and meals that fit a busy evening. Do not place an order.",
       "tools": [
         {
-          "url": "/mcp",
+          "url": "https://mallbot-hearth.vercel.app/mcp",
           "tools": ["plan_dinner", "build_shopping_list"]
         }
       ]
@@ -69,7 +69,7 @@
       "instructions": "Call schedule_errands. Do not book over a busy block. Describe the window and wait for approval before it is written onto the schedule. Do not send a message.",
       "tools": [
         {
-          "url": "/mcp",
+          "url": "https://mallbot-hearth.vercel.app/mcp",
           "tools": ["schedule_errands"]
         }
       ]
