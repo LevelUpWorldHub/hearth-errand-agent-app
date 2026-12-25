@@ -31,6 +31,7 @@ import {
 } from "@/lib/runtime";
 import type { PantryItem, Proposal, ScannedIngredient } from "@/lib/types";
 import { registerHouseholdWebMcp } from "@/lib/webmcp";
+import { routerRefusalNote } from "@/lib/router-refusal-note";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -262,12 +263,12 @@ function HearthShell({ today }: { today: string }) {
         setKeyNote("Your key answered. Questions now go to your model provider.");
         return true;
       }
-      const json = (await response.json().catch(() => ({}))) as { error?: string };
+      const json = (await response.json().catch(() => ({}))) as { error?: string; code?: string };
       setKeyState("failed");
-      setKeyNote(
+      setKeyNote(routerRefusalNote(response.status, json.code) ?? (
         response.status === 401 || /incorrect api key|rejected/i.test(json.error ?? "")
           ? "Your model provider rejected this key. It is stored on this device, but Hearth will use the built-in planner until a working key is saved."
-          : "Your model provider did not accept a test request. Hearth will use the built-in planner until the key works.",
+          : "Your model provider did not accept a test request. Hearth will use the built-in planner until the key works."),
       );
       return false;
     } catch {

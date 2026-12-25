@@ -11,6 +11,11 @@ export async function readImage(
     return { error: "Send a JPEG or PNG data URL.", status: 400 };
   }
   if (dataUrl.length > 8_000_000) return { error: "That photo is too large.", status: 413 };
+  // Trust the bytes, not the declared type: the label in the data URL is caller-controlled.
+  const detected = detectImageType(dataUrl.slice(dataUrl.indexOf(",") + 1));
+  if (!detected) {
+    return { error: "That file is not a JPEG or PNG image.", status: 415 };
+  }
   return { dataUrl };
 }
 
@@ -35,4 +40,13 @@ export async function runVision(key: string, baseUrl: string, model: string, ima
       ? undefined
       : "Your model provider did not return ingredients. Enter them by hand, or load the sample shelf.",
   };
+}
+
+/** Returns the image type from the file's magic bytes, or null if it is not a JPEG or PNG. */
+export function detectImageType(base64: string): "image/png" | "image/jpeg" | null {
+  const bytes = Buffer.from(base64.slice(0, 32), "base64");
+  const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length >= 8 && png.every((b, i) => bytes[i] === b)) return "image/png";
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  return null;
 }
