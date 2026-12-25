@@ -380,7 +380,26 @@ export function scheduleErrands(
   household: Household,
   today: string,
   durationMin = 45,
-): { slot: ErrandSlot | null; reason: string } {
+): { slot: ErrandSlot | null; reason: string; alreadyScheduled?: boolean } {
+  // If a grocery run is already on the calendar, report that slot instead of proposing a new one.
+  const existing = household.schedule
+    .filter((block) => block.kind === "errand" && block.date > today)
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))[0];
+  if (existing) {
+    return {
+      slot: {
+        id: existing.id,
+        date: existing.date,
+        start: existing.start,
+        end: existing.end,
+        title: existing.title,
+        who: existing.who,
+        durationMin,
+      },
+      reason: "A grocery run is already on the calendar.",
+      alreadyScheduled: true,
+    };
+  }
   for (let offset = 1; offset <= 3; offset += 1) {
     const date = addDays(today, offset);
     for (const start of ERRAND_STARTS) {
